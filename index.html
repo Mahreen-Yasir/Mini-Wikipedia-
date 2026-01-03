@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Fun Mini Wikipedia</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            background: linear-gradient(120deg, #FF9A8B, #FF6A88, #FF99AC);
+            text-align: center;
+            padding: 20px;
+            color: #fff;
+        }
+        h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px #ff6a88;
+        }
+        #searchBox {
+            margin: 20px auto;
+            padding: 10px;
+            width: 50%;
+            border: 3px solid #fff;
+            border-radius: 25px;
+            font-size: 16px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #FF6A88;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, background-color 0.3s;
+        }
+        button:hover {
+            background-color: #FF99AC;
+            transform: scale(1.1);
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+            text-align: left;
+            display: inline-block;
+            color: #333;
+            max-width: 70%;
+        }
+        #result h2 {
+            color: #FF6A88;
+        }
+        #result a {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #FF6A88;
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        #result a:hover {
+            background-color: #FF99AC;
+        }
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #FF6A88;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to My Fun Mini Wikipedia! 🎉</h1>
+    <p>Type a topic and discover something amazing, or leave it blank for a surprise!</p>
+    <input type="text" id="searchBox" placeholder="Surprise me with something amazing!">
+    <button onclick="searchWikipedia()">Search</button>
+
+    <div class="spinner" id="spinner"></div>
+
+    <div id="result" style="display: none;">
+        <h2 id="topicTitle"></h2>
+        <p id="topicDetails"></p>
+        <a id="topicLink" href="" target="_blank">Read more on Wikipedia</a>
+    </div>
+
+    <script>
+        async function searchWikipedia() {
+            const query = document.getElementById("searchBox").value;
+            const resultDiv = document.getElementById("result");
+            const topicTitle = document.getElementById("topicTitle");
+            const topicDetails = document.getElementById("topicDetails");
+            const topicLink = document.getElementById("topicLink");
+            const spinner = document.getElementById("spinner");
+
+            resultDiv.style.display = "none";
+            spinner.style.display = "block";
+
+            let searchTerm = query || getRandomFact();
+
+            const apiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(searchTerm)}`;
+
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error("Topic not found");
+                }
+                const data = await response.json();
+
+                topicTitle.textContent = data.title || "No Title Found";
+                topicDetails.textContent = data.extract || "No details available.";
+                topicLink.href = data.content_urls.desktop.page || "#";
+                topicLink.style.display = "inline-block";
+
+                resultDiv.style.display = "block";
+            } catch (error) {
+                topicTitle.textContent = "No Results Found";
+                topicDetails.textContent = "Sorry, we couldn't find any information on that topic.";
+                topicLink.style.display = "none";
+                resultDiv.style.display = "block";
+            } finally {
+                spinner.style.display = "none";
+            }
+        }
+
+        function getRandomFact() {
+            const facts = [
+                "Sun",
+                "Moon",
+                "Black Holes",
+                "Dinosaurs",
+                "Cats",
+                "Quantum Physics",
+                "Rainforests",
+                "Space Exploration",
+                "Artificial Intelligence",
+                "The Ocean"
+            ];
+            return facts[Math.floor(Math.random() * facts.length)];
+        }
+    </script>
+</body>
+</html>
+
+
